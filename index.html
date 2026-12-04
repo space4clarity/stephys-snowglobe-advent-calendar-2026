@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#111524" />
+<meta name="description" content="Stephy's Snowglobe Advent Calendar 2026: 12 unique animated pixel-art snow globe dioramas." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Snowglobe Advent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<title>Stephy's Snowglobe Advent Calendar 2026</title>
+<style>
+  :root {
+    --bg-deep: #111524;
+    --bg-mid: #1a2138;
+    --wood-frame: #3c2218;
+    --wood-light: #5c3626;
+    --wood-dark: #25130d;
+    --brass: #e8ba54;
+    --brass-hi: #ffefaa;
+    --brass-dark: #9c6f26;
+    --crimson: #8f2232;
+    --crimson-hi: #b53042;
+    --pine: #1e4d3a;
+    --pine-hi: #2d6b50;
+    --cream: #f5f0e1;
+    --muted: #a6b4cf;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #243052 0%, var(--bg-deep) 70%);
+    color: var(--cream);
+    font-family: "Courier New", Courier, monospace;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+
+  /* Ambient pixel snow canvas */
+  #snow-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1040px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brass-hi);
+    text-shadow: 0 3px 0 var(--wood-dark), 0 0 18px rgba(232, 186, 84, 0.35);
+  }
+
+  .subtitle {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    background: linear-gradient(180deg, var(--wood-light), var(--wood-frame));
+    color: var(--brass-hi);
+    border: 2px solid var(--brass);
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-dark);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .btn:hover {
+    filter: brightness(1.15);
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--wood-dark);
+  }
+
+  .counter {
+    background: rgba(17, 21, 36, 0.75);
+    border: 2px solid var(--brass-dark);
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    color: var(--cream);
+  }
+
+  /* Advent Calendar Wooden Board */
+  .calendar-board {
+    background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-frame) 100%);
+    border: 4px solid var(--brass);
+    box-shadow:
+      inset 0 0 0 4px var(--wood-dark),
+      0 18px 40px rgba(0, 0, 0, 0.55);
+    padding: 20px;
+    border-radius: 6px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Individual Advent Cell */
+  .cell {
+    position: relative;
+    aspect-ratio: 1 / 1.12;
+    perspective: 900px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .interior {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, #243054 0%, #121728 85%);
+    border: 3px solid var(--wood-dark);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px 6px;
+    overflow: hidden;
+  }
+
+  .interior img {
+    width: 84%;
+    max-width: 192px;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    transition: transform 0.2s ease;
+  }
+
+  .cell.open:hover .interior img {
+    transform: scale(1.05);
+  }
+
+  .globe-label {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    color: var(--brass-hi);
+    text-align: center;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .day-tag {
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  /* Hinged Door */
+  .door {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--brass);
+    box-shadow:
+      inset 0 0 0 3px rgba(0, 0, 0, 0.28),
+      0 4px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .cell:nth-child(odd) .door {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--crimson),
+      var(--crimson) 12px,
+      var(--crimson-hi) 12px,
+      var(--crimson-hi) 24px
+    );
+  }
+
+  .cell:nth-child(even) .door {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--pine),
+      var(--pine) 12px,
+      var(--pine-hi) 12px,
+      var(--pine-hi) 24px
+    );
+  }
+
+  .door::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--brass-hi);
+    border: 2px solid var(--brass-dark);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  .door-badge {
+    width: 64px;
+    height: 64px;
+    background: var(--wood-dark);
+    border: 3px solid var(--brass);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .door-badge span.small {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--brass);
+    text-transform: uppercase;
+  }
+
+  .door-badge span.num {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: var(--brass-hi);
+    line-height: 1.05;
+  }
+
+  .door-hint {
+    margin-top: 10px;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: rgba(255, 240, 200, 0.85);
+    text-transform: uppercase;
+    background: rgba(17, 21, 36, 0.55);
+    padding: 2px 6px;
+  }
+
+  .cell:hover:not(.open) .door {
+    filter: brightness(1.08);
+    transform: rotateY(-12deg);
+  }
+
+  .cell.open .door {
+    transform: rotateY(-112deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Zoom / Inspect Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 11, 20, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 20;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal {
+    background: linear-gradient(180deg, #212a46 0%, #141a2e 100%);
+    border: 4px solid var(--brass);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    max-width: 420px;
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: 2px solid var(--brass-dark);
+    color: var(--brass-hi);
+    width: 30px;
+    height: 30px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .modal-day {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 4px;
+  }
+
+  .modal h2 {
+    margin: 0 0 12px;
+    font-size: 1.3rem;
+    color: var(--brass-hi);
+  }
+
+  .modal-globe-wrap {
+    background: radial-gradient(circle at 50% 45%, #2b3a66 0%, #121728 80%);
+    border: 3px solid var(--wood-dark);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .modal-globe-wrap img {
+    width: 256px;
+    height: 256px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: inline-block;
+  }
+
+  @keyframes shakeGlobe {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    15% { transform: translate(-8px, -3px) rotate(-6deg); }
+    30% { transform: translate(8px, 2px) rotate(6deg); }
+    45% { transform: translate(-6px, -2px) rotate(-5deg); }
+    60% { transform: translate(6px, 2px) rotate(4deg); }
+    75% { transform: translate(-3px, -1px) rotate(-2deg); }
+  }
+
+  .shaking {
+    animation: shakeGlobe 0.55s ease-in-out;
+  }
+
+  .modal p {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .modal-actions a.btn {
+    text-decoration: none;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<canvas id="snow-bg"></canvas>
+
+<div class="wrapper">
+  <header>
+    <h1>Stephy's Snowglobe Advent Calendar 2026</h1>
+    <p class="subtitle">Open each numbered door to unwrap a unique animated pixel-art diorama snow globe.</p>
+    <div class="controls">
+      <button class="btn" id="open-all">Open All Doors</button>
+      <button class="btn" id="close-all">Reset Calendar</button>
+      <button class="btn" id="install-btn" style="display:none; border-color:#ffefaa; background:linear-gradient(180deg,#2d6b50,#1e4d3a);">Install App</button>
+      <div class="counter" id="counter">0 / 12 Opened</div>
+      <div class="counter" id="offline-badge" style="display:none; border-color:#2d6b50; color:#8ef0b8;">Offline Ready</div>
+    </div>
+  </header>
+
+  <main class="calendar-board">
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" title="Close">X</button>
+    <div class="modal-day" id="modal-day">Day 1</div>
+    <h2 id="modal-title">Cozy Log Cabin</h2>
+    <div class="modal-globe-wrap">
+      <img id="modal-img" src="" alt="Snow globe" />
+    </div>
+    <p id="modal-desc"></p>
+    <div class="modal-actions">
+      <button class="btn" id="shake-btn">Shake Globe</button>
+      <a class="btn" id="link-gif" href="#" target="_blank">Open GIF</a>
+      <a class="btn" id="link-sheet" href="#" target="_blank">Sprite Sheet</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const GLOBES = [
+  { day: 1,  title: "Cozy Log Cabin",        desc: "Warm hearth glow, rising chimney smoke, and a cheerful snowman.",              gif: "gifs/day01_cozy_cabin.gif",      sheet: "sheets/day01_cozy_cabin_sheet.png" },
+  { day: 2,  title: "Aurora Igloo",          desc: "Shimmering Northern Lights dancing above an Arctic igloo and penguin.",        gif: "gifs/day02_aurora_igloo.gif",    sheet: "sheets/day02_aurora_igloo_sheet.png" },
+  { day: 3,  title: "Polar Express Viaduct", desc: "A festive steam locomotive chugging across a snowy stone bridge.",             gif: "gifs/day03_winter_train.gif",    sheet: "sheets/day03_winter_train_sheet.png" },
+  { day: 4,  title: "Blizzard Lighthouse",   desc: "A rotating golden beacon guiding ships through icy winter waves.",             gif: "gifs/day04_lighthouse.gif",      sheet: "sheets/day04_lighthouse_sheet.png" },
+  { day: 5,  title: "Gingerbread Cottage",   desc: "Frosted eaves, twinkling gumdrops, and candy cane lampposts.",                 gif: "gifs/day05_gingerbread.gif",     sheet: "sheets/day05_gingerbread_sheet.png" },
+  { day: 6,  title: "Starlight Observatory", desc: "A brass mountain dome watching a shooting star streak by.",                    gif: "gifs/day06_observatory.gif",     sheet: "sheets/day06_observatory_sheet.png" },
+  { day: 7,  title: "Frozen Pond Skater",    desc: "Gliding beneath twinkling fairy lights strung between snowy pines.",           gif: "gifs/day07_ice_skater.gif",      sheet: "sheets/day07_ice_skater_sheet.png" },
+  { day: 8,  title: "Holiday Town Square",   desc: "A glowing toy shop beside a sparkling Christmas tree.",                        gif: "gifs/day08_town_square.gif",     sheet: "sheets/day08_town_square_sheet.png" },
+  { day: 9,  title: "Winter Windmill",       desc: "Turning wooden sails atop a moonlit snow-covered hillside.",                   gif: "gifs/day09_windmill.gif",        sheet: "sheets/day09_windmill_sheet.png" },
+  { day: 10, title: "Enchanted Stag",        desc: "A glowing-nosed reindeer surrounded by rising golden stardust.",               gif: "gifs/day10_reindeer_forest.gif", sheet: "sheets/day10_reindeer_forest_sheet.png" },
+  { day: 11, title: "Alpine Gondola",        desc: "A red cable car gliding smoothly over a snowy mountain chalet.",               gif: "gifs/day11_alpine_gondola.gif",  sheet: "sheets/day11_alpine_gondola_sheet.png" },
+  { day: 12, title: "Midnight Sleigh Ride",  desc: "Santa's sleigh soaring across a huge full moon above the clocktower.",         gif: "gifs/day12_santas_sleigh.gif",   sheet: "sheets/day12_santas_sleigh_sheet.png" }
+];
+
+const STORAGE_KEY = "pixel_snow_globe_advent_opened_v1";
+let opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+const gridEl = document.getElementById("grid");
+const counterEl = document.getElementById("counter");
+const backdropEl = document.getElementById("modal-backdrop");
+const modalDay = document.getElementById("modal-day");
+const modalTitle = document.getElementById("modal-title");
+const modalImg = document.getElementById("modal-img");
+const modalDesc = document.getElementById("modal-desc");
+const linkGif = document.getElementById("link-gif");
+const linkSheet = document.getElementById("link-sheet");
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...opened]));
+  counterEl.textContent = `${opened.size} / ${GLOBES.length} Opened`;
+}
+
+function openModal(item) {
+  modalDay.textContent = `Day ${item.day} of 12`;
+  modalTitle.textContent = item.title;
+  modalImg.src = item.gif;
+  modalImg.alt = item.title;
+  modalDesc.textContent = item.desc;
+  linkGif.href = item.gif;
+  linkSheet.href = item.sheet;
+  backdropEl.classList.add("active");
+}
+
+function renderGrid() {
+  gridEl.innerHTML = "";
+  GLOBES.forEach((item) => {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (opened.has(item.day) ? " open" : "");
+    cell.innerHTML = `
+      <div class="interior">
+        <span class="day-tag">#${item.day}</span>
+        <img src="${item.gif}" alt="${item.title}" />
+        <div class="globe-label">${item.title}</div>
+      </div>
+      <div class="door">
+        <div class="door-badge">
+          <span class="small">Day</span>
+          <span class="num">${item.day}</span>
+        </div>
+        <div class="door-hint">Click to Open</div>
+      </div>
+    `;
+    cell.addEventListener("click", () => {
+      if (!opened.has(item.day)) {
+        opened.add(item.day);
+        cell.classList.add("open");
+        saveState();
+      } else {
+        openModal(item);
+      }
+    });
+    gridEl.appendChild(cell);
+  });
+  saveState();
+}
+
+document.getElementById("open-all").addEventListener("click", () => {
+  GLOBES.forEach((g) => opened.add(g.day));
+  document.querySelectorAll(".cell").forEach((c) => c.classList.add("open"));
+  saveState();
+});
+
+document.getElementById("close-all").addEventListener("click", () => {
+  opened.clear();
+  document.querySelectorAll(".cell").forEach((c) => c.classList.remove("open"));
+  saveState();
+});
+
+document.getElementById("modal-close").addEventListener("click", () => {
+  backdropEl.classList.remove("active");
+});
+
+backdropEl.addEventListener("click", (e) => {
+  if (e.target === backdropEl) backdropEl.classList.remove("active");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") backdropEl.classList.remove("active");
+});
+
+document.getElementById("shake-btn").addEventListener("click", () => {
+  modalImg.classList.remove("shaking");
+  void modalImg.offsetWidth;
+  modalImg.classList.add("shaking");
+});
+
+renderGrid();
+
+/* Ambient pixel snow background */
+const canvas = document.getElementById("snow-bg");
+const ctx = canvas.getContext("2d");
+let flakes = [];
+function resizeSnow() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  flakes = Array.from({ length: 70 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() < 0.65 ? 2 : 3,
+    speed: 0.4 + Math.random() * 0.9,
+    drift: (Math.random() - 0.5) * 0.4,
+    alpha: 0.25 + Math.random() * 0.55
+  }));
+}
+function tickSnow() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const f of flakes) {
+    f.y += f.speed;
+    f.x += f.drift;
+    if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
+    if (f.x < 0) f.x = canvas.width;
+    if (f.x > canvas.width) f.x = 0;
+    ctx.fillStyle = `rgba(225, 240, 255, ${f.alpha})`;
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+  }
+  requestAnimationFrame(tickSnow);
+}
+window.addEventListener("resize", resizeSnow);
+resizeSnow();
+tickSnow();
+
+/* PWA Service Worker & Install Prompt */
+const installBtn = document.getElementById("install-btn");
+const offlineBadge = document.getElementById("offline-badge");
+let deferredInstallPrompt = null;
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(() => {
+      offlineBadge.style.display = "block";
+    }).catch((err) => {
+      console.warn("Service worker registration failed:", err);
+    });
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.style.display = "inline-block";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installBtn.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+});
+</script>
+</body>
+</html>

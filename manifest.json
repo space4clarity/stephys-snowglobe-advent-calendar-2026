@@ -1,0 +1,122 @@
+[
+  {
+    "day": 1,
+    "slug": "day01_cozy_cabin",
+    "title": "Cozy Log Cabin",
+    "description": "Warm hearth glow, rising chimney smoke, and a cheerful snowman.",
+    "gif": "gifs/day01_cozy_cabin.gif",
+    "sheet": "sheets/day01_cozy_cabin_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 2,
+    "slug": "day02_aurora_igloo",
+    "title": "Aurora Igloo",
+    "description": "Shimmering Northern Lights dancing above an Arctic igloo and penguin.",
+    "gif": "gifs/day02_aurora_igloo.gif",
+    "sheet": "sheets/day02_aurora_igloo_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 3,
+    "slug": "day03_winter_train",
+    "title": "Polar Express Viaduct",
+    "description": "A festive steam locomotive chugging across a snowy stone bridge.",
+    "gif": "gifs/day03_winter_train.gif",
+    "sheet": "sheets/day03_winter_train_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 4,
+    "slug": "day04_lighthouse",
+    "title": "Blizzard Lighthouse",
+    "description": "A rotating golden beacon guiding ships through icy winter waves.",
+    "gif": "gifs/day04_lighthouse.gif",
+    "sheet": "sheets/day04_lighthouse_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 5,
+    "slug": "day05_gingerbread",
+    "title": "Gingerbread Cottage",
+    "description": "Frosted eaves, twinkling gumdrops, and candy cane lampposts.",
+    "gif": "gifs/day05_gingerbread.gif",
+    "sheet": "sheets/day05_gingerbread_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 6,
+    "slug": "day06_observatory",
+    "title": "Starlight Observatory",
+    "description": "A brass mountain dome watching a shooting star streak by.",
+    "gif": "gifs/day06_observatory.gif",
+    "sheet": "sheets/day06_observatory_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 7,
+    "slug": "day07_ice_skater",
+    "title": "Frozen Pond Skater",
+    "description": "Gliding beneath twinkling fairy lights strung between snowy pines.",
+    "gif": "gifs/day07_ice_skater.gif",
+    "sheet": "sheets/day07_ice_skater_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 8,
+    "slug": "day08_town_square",
+    "title": "Holiday Town Square",
+    "description": "A glowing toy shop beside a sparkling Christmas tree.",
+    "gif": "gifs/day08_town_square.gif",
+    "sheet": "sheets/day08_town_square_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 9,
+    "slug": "day09_windmill",
+    "title": "Winter Windmill",
+    "description": "Turning wooden sails atop a moonlit snow-covered hillside.",
+    "gif": "gifs/day09_windmill.gif",
+    "sheet": "sheets/day09_windmill_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 10,
+    "slug": "day10_reindeer_forest",
+    "title": "Enchanted Stag Clearing",
+    "description": "A glowing-nosed reindeer surrounded by rising golden stardust.",
+    "gif": "gifs/day10_reindeer_forest.gif",
+    "sheet": "sheets/day10_reindeer_forest_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 11,
+    "slug": "day11_alpine_gondola",
+    "title": "Alpine Gondola",
+    "description": "A red cable car gliding smoothly over a snowy mountain chalet.",
+    "gif": "gifs/day11_alpine_gondola.gif",
+    "sheet": "sheets/day11_alpine_gondola_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  },
+  {
+    "day": 12,
+    "slug": "day12_santas_sleigh",
+    "title": "Midnight Sleigh Ride",
+    "description": "Santa's sleigh soaring across a huge full moon above the clocktower.",
+    "gif": "gifs/day12_santas_sleigh.gif",
+    "sheet": "sheets/day12_santas_sleigh_sheet.png",
+    "frame_size": 64,
+    "frame_count": 8
+  }
+]
